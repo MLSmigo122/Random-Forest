@@ -292,20 +292,19 @@ class Random_Forest:
         print(list(map(lambda x: len(x), self.oob_sets)))
         print(f"AVERAGE: {np.average(list(map(lambda x: len(x), self.oob_sets)))}")
     
-    def classify(self, sample, classification_method=majority_classification):
-        sample_ser = self.data[self.data.loc[:, "Samples"] == sample].drop("Samples", axis=1).squeeze(axis=0)
+    def classify(self, sample_genes, classification_method=majority_classification):
         guesses = [0, 0]
         for tree in self.forest:
             #print(f"CURRENT TREE: {tree.feature_trees[0]}")
-            guesses[classification_method(sample_ser, tree.feature_trees[0])] += 1
+            guesses[classification_method(sample_genes, tree.feature_trees[0])] += 1
         return guesses
     
-    def evaluate_forest(self, sample_list, classification_method=majority_classification):
+    def evaluate_forest(self, sample_table, classification_method=majority_classification):
         conf = np.array([[0, 0], [0, 0]])
-        for i in sample_list:
-            guesses = self.classify(i, classification_method)
+        for _,i in sample_table.iterrows():
+            guesses = self.classify(i[1:], classification_method)
             guess = (guesses[1] > guesses[0]) + 0
-            real = (i[:1] == "C")+0
+            real = (i.loc["Samples"][:1] == "C")+0
             #print(f"REAL={real}, GUESS={guess}")
             conf[real][guess] += 1
             # if (np.mod(i, 50) == 0):
