@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 
-# debug = 0
+debug = 0
 # data = pd.read_csv("mutationc.csv")
 # data.rename(columns={"Unnamed: 0":"Samples"}, inplace=True)
 
